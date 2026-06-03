@@ -1,0 +1,11 @@
+{
+  "name": "ai-feed",
+  "version": "1.0.0",
+  "scripts": {
+    "check": "node --check api/_lib/env.js && node --check api/_lib/news.js && node --check api/_lib/x.js && node --check api/feed.js && node --check api/draft.js && node --check api/publish.js",
+    "start": "serve . -l $PORT"
+  },
+  "dependencies": {
+    "serve": "^14.2.0"
+  }
+}

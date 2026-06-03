@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Feed Desk</title>
+  <meta
+    name="description"
+    content="Curate the strongest AI and tech stories, draft them in your voice, and publish to X or LinkedIn with one click."
+  >
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=switzer@400,500,600,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3ede4;
+      --paper: rgba(255, 252, 246, 0.86);
+      --ink: #12151a;
+      --muted: #655c52;
+      --line: rgba(24, 21, 18, 0.12);
+      --accent: #f46b37;
+      --accent-2: #ffbe85;
+      --good: #1c8f5f;
+      --shadow: 0 24px 80px rgba(24, 14, 8, 0.12);
+      --radius: 26px;
+      --font-display: "Clash Display", "Avenir Next", sans-serif;
+      --font-body: "Switzer", "Helvetica Neue", sans-serif;
+      --font-mono: "SFMono-Regular", "JetBrains Mono", monospace;
+      --button-dark-start: #11151b;
+      --button-dark-end: #2b2018;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--font-body);
+      background:
+        radial-gradient(circle at top left, rgba(244, 107, 55, 0.18), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(255, 190, 133, 0.2), transparent 30%),
+        linear-gradient(180deg, #fbf6ef 0%, #f2e7db 44%, #efe4d8 100%);
+    }
+
+    body[data-platform="linkedin"] {
+      --bg: #eaf2ff;
+      --paper: rgba(255, 255, 255, 0.88);
+      --muted: #4d607b;
+      --line: rgba(25, 62, 126, 0.12);
+      --accent: #0a66c2;
+      --accent-2: #88baf7;
+      --shadow: 0 24px 80px rgba(10, 51, 111, 0.12);
+      --button-dark-start: #0a66c2;
+      --button-dark-end: #084f96;
+      background:
+        radial-gradient(circle at top left, rgba(10, 102, 194, 0.16), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(136, 186, 247, 0.24), transparent 30%),
+        linear-gradient(180deg, #f7fbff 0%, #e8f1ff 44%, #ddeaff 100%);
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .shell {
+      width: min(1440px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 24px 0 56px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 36px;
+      background:
+        linear-gradient(135deg, rgba(255, 252, 246, 0.84), rgba(255, 243, 229, 0.74)),
+        linear-gradient(135deg, rgba(244, 107, 55, 0.12), rgba(255, 190, 133, 0.06));
+      box-shadow: var(--shadow);
+      padding: 28px;
+      backdrop-filter: blur(26px);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -15% -35% 45%;
+      height: 320px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(244, 107, 55, 0.18), transparent 68%);
+      pointer-events: none;
+    }
+
+    .hero-top,
+    .hero-bottom,
+    .desk-grid,
+    .story-grid {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-top {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow,
+    .mini-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 600 11px/1 var(--font-mono);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #7b6655;
+    }
+
+    .eyebrow::before,
+    .mini-label::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), #ff8c54);
+      box-shadow: 0 0 0 4px rgba(244, 107, 55, 0.12);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 11ch;
+      margin-top: 14px;
+      font-family: var(--font-display);
+      font-size: clamp(2.9rem, 6.5vw, 5.5rem);
+      line-height: 0.92;
+      letter-spacing: -0.045em;
+      text-wrap: balance;
+    }
+
+    .hero-copy {
+      max-width: 640px;
+      margin-top: 16px;
+      font-size: 1.08rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.56;
+      cursor: wait;
+      transform: none;
+    }
+
+    .btn-primary {
+      color: #fffaf2;
+      background: linear-gradient(135deg, var(--button-dark-start), var(--button-dark-end));
+      box-shadow: 0 18px 34px rgba(17, 21, 27, 0.18);
+    }
+
+    .btn-secondary {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid rgba(17, 21, 27, 0.09);
+    }
+
+    .btn-pill {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.64);
+      font-size: 0.94rem;
+    }
+
+    .hero-side {
+      min-width: min(100%, 340px);
+      width: min(100%, 420px);
+      padding: 20px;
+      border: 1px solid rgba(17, 21, 27, 0.08);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(16px);
+    }
+
+    .hero-side p {
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .stat-card,
+    .panel,
+    .story-card,
+    .featured-card {
+      border: 1px solid rgba(17, 21, 27, 0.09);
+      background: var(--paper);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card {
+      padding: 18px 18px 16px;
+      border-radius: 24px;
+    }
+
+    .stat-card strong {
+      display: block;
+      margin-top: 10px;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+
+    .stat-card span {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .desk-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 18px;
+      margin-top: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      border-radius: 30px;
+      padding: 22px;
+    }
+
+    .composer-panel {
+      position: sticky;
+      top: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .panel-header p {
+      margin-top: 6px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .featured-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .featured-card {
+      overflow: hidden;
+      border-radius: 24px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .featured-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 28px 80px rgba(17, 21, 27, 0.14);
+    }
+
+    .featured-media {
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      width: 100%;
+      background: linear-gradient(135deg, #f1d4bc, #f6efe5);
+    }
+
+    .featured-body {
+      padding: 18px;
+    }
+
+    .card-topline {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8c7462;
+    }
+
+    .score-chip,
+    .angle-chip,
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(17, 21, 27, 0.06);
+      font: 600 11px/1 var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .score-chip {
+      color: #9c471f;
+      background: rgba(244, 107, 55, 0.12);
+    }
+
+    .status-chip.good {
+      color: var(--good);
+      background: rgba(28, 143, 95, 0.12);
+    }
+
+    .featured-title,
+    .story-title,
+    .composer-title {
+      margin-top: 12px;
+      font-family: var(--font-display);
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+    }
+
+    .featured-title {
+      font-size: 1.6rem;
+    }
+
+    .story-title {
+      font-size: 1.4rem;
+    }
+
+    .featured-text,
+    .story-text,
+    .composer-note,
+    .helper {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.62;
+    }
+
+    .composer {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-height: 100%;
+    }
+
+    .composer-empty {
+      display: grid;
+      place-items: center;
+      min-height: 280px;
+      border: 1px dashed rgba(17, 21, 27, 0.14);
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .composer-story {
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      gap: 14px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(17, 21, 27, 0.08);
+    }
+
+    .composer-story img {
+      width: 116px;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 18px;
+      background: #f4ece3;
+    }
+
+    .composer-story h3 {
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    .composer-actions,
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .composer textarea {
+      width: 100%;
+      min-height: 196px;
+      padding: 18px;
+      border: 1px solid rgba(17, 21, 27, 0.12);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .composer-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .char-count {
+      font: 600 12px/1 var(--font-mono);
+      color: #7d6756;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .story-section {
+      margin-top: 24px;
+    }
+
+    .draft-modes {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--button-dark-start), var(--button-dark-end));
+      color: #fffaf2;
+      border-color: transparent;
+    }
+
+    .platform-tabs {
+      display: inline-flex;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(17, 21, 27, 0.08);
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(14px);
+    }
+
+    .platform-btn.active {
+      color: #fffaf2;
+      background: linear-gradient(135deg, var(--button-dark-start), var(--button-dark-end));
+      border-color: transparent;
+    }
+
+    .media-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid rgba(17, 21, 27, 0.09);
+      font-size: 0.92rem;
+    }
+
+    .media-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(18, 21, 26, 0.56);
+      backdrop-filter: blur(16px);
+      padding: 24px;
+    }
+
+    .media-modal.open {
+      display: flex;
+    }
+
+    .media-sheet {
+      width: min(1100px, 100%);
+      max-height: 82vh;
+      overflow: auto;
+      border-radius: 30px;
+      padding: 22px;
+      background: rgba(255, 252, 246, 0.95);
+      box-shadow: 0 30px 100px rgba(18, 21, 26, 0.28);
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .media-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      border: 1px solid rgba(17, 21, 27, 0.1);
+      background: rgba(255, 255, 255, 0.8);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .media-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 26px 70px rgba(18, 21, 26, 0.14);
+    }
+
+    .media-card.selected {
+      outline: 3px solid rgba(244, 107, 55, 0.34);
+    }
+
+    .media-thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      background: #ece2d7;
+    }
+
+    .media-meta {
+      padding: 12px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .story-card {
+      overflow: hidden;
+      border-radius: 28px;
+    }
+
+    .story-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: linear-gradient(135deg, #ecd0bc, #f4eee6);
+    }
+
+    .story-card-body {
+      padding: 18px;
+    }
+
+    .story-text {
+      min-height: 102px;
+    }
+
+    .story-footer {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(17, 21, 27, 0.08);
+    }
+
+    .story-footer span {
+      font: 600 11px/1 var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #856d5c;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 20;
+      min-width: 220px;
+      max-width: 320px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      color: #fffaf2;
+      background: rgba(18, 21, 26, 0.94);
+      box-shadow: 0 28px 60px rgba(18, 21, 26, 0.32);
+      transform: translateY(24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .loading-state,
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .loading-state {
+      display: grid;
+      place-items: center;
+      gap: 14px;
+    }
+
+    .loading-inline,
+    .composer-loading {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+    }
+
+    .composer-loading {
+      min-height: 280px;
+      justify-content: center;
+      border: 1px dashed rgba(17, 21, 27, 0.14);
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid rgba(17, 21, 27, 0.12);
+      border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
+      flex: 0 0 auto;
+    }
+
+    .spinner.large {
+      width: 28px;
+      height: 28px;
+      border-width: 3px;
+    }
+
+    .btn.loading {
+      position: relative;
+      pointer-events: none;
+    }
+
+    .btn.loading .btn-label {
+      opacity: 0.7;
+    }
+
+    .btn.loading .spinner {
+      border-color: rgba(255, 250, 242, 0.2);
+      border-top-color: currentColor;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1100px) {
+      .status-row,
+      .featured-list,
+      .story-grid,
+      .desk-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .desk-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .composer-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        width: min(100vw - 20px, 100%);
+        padding-top: 10px;
+      }
+
+      .hero {
+        padding: 18px;
+        border-radius: 28px;
+      }
+
+      .status-row,
+      .featured-list,
+      .story-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .composer-story {
+        grid-template-columns: 1fr;
+      }
+
+      .composer-story img {
+        width: 100%;
+      }
+
+      h1 {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body data-platform="x">
+  <div class="shell">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">Editorial Desk</span>
+          <h1 id="hero-title">Pull the signal, not the sludge.</h1>
+          <p class="hero-copy">
+            This desk trims the feed down to stories that actually matter, drafts the post in your voice,
+            and gives you a clean path to publish on the platform that fits the take best.
+          </p>
+          <div class="hero-actions">
+            <div class="platform-tabs" aria-label="Platform switcher">
+              <button class="btn btn-pill platform-btn active" data-platform="x" type="button">X</button>
+              <button class="btn btn-pill platform-btn" data-platform="linkedin" type="button">LinkedIn</button>
+            </div>
+            <button class="btn btn-primary" id="refresh-btn"><span class="btn-label">Refresh shortlist</span></button>
+            <button class="btn btn-secondary" id="post-top-btn"><span class="btn-label">One-click top story</span></button>
+          </div>
+        </div>
+
+        <aside class="hero-side">
+          <span class="mini-label">Posting Logic</span>
+          <p>
+            X keeps the image first workflow. LinkedIn stays cleaner and more text forward for now, with voice doing more of the work.
+          </p>
+          <p id="hero-side-copy">
+            Drafts are angled for your voice: analytical, lightly contrarian, no fake expert energy, and sharp enough
+            to feel native to the platform you picked.
+          </p>
+        </aside>
+      </div>
+
+      <div class="status-row">
+        <div class="stat-card">
+          <span class="mini-label">Stories</span>
+          <strong id="story-count">0</strong>
+          <span>Shortlisted items worth a look.</span>
+        </div>
+        <div class="stat-card">
+          <span class="mini-label">Sources</span>
+          <strong id="source-count">0</strong>
+          <span>Live AI and tech feeds checked.</span>
+        </div>
+        <div class="stat-card">
+          <span class="mini-label">Refresh</span>
+          <strong id="updated-at">--</strong>
+          <span>Latest desk build time.</span>
+        </div>
+        <div class="stat-card">
+          <span class="mini-label">Posting</span>
+          <strong id="posting-status">Checking</strong>
+          <span id="posting-caption">Runtime X publishing availability.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="desk-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <span class="mini-label">Best Bets</span>
+            <h2>Today’s strongest stories</h2>
+            <p>These are the pieces with the clearest “worth posting” angle, not just the newest links.</p>
+          </div>
+        </div>
+        <div id="featured-list" class="featured-list">
+          <div class="loading-state"><div class="spinner large"></div><div>Building your shortlist…</div></div>
+        </div>
+      </div>
+
+      <div class="panel composer-panel">
+        <div class="panel-header">
+          <div>
+            <span class="mini-label">Composer</span>
+            <h2>Draft in your voice</h2>
+            <p id="composer-subtitle">Pick a story, choose the draft mode, then post or build a thread without losing your place.</p>
+          </div>
+        </div>
+
+        <div class="composer" id="composer">
+          <div class="composer-empty" id="composer-empty">
+            Select a story from the shortlist and I’ll stage the copy, image, and post action here.
+          </div>
+
+          <div class="composer-loading hidden" id="composer-loading">
+            <div class="spinner large"></div>
+            <div id="composer-loading-text">Drafting your post…</div>
+          </div>
+
+          <div class="hidden" id="composer-active">
+            <div class="draft-modes">
+              <button class="btn btn-pill mode-btn active" data-mode="market" id="mode-market-btn">Market take</button>
+              <button class="btn btn-pill mode-btn" data-mode="quick" id="mode-quick-btn">Quick take</button>
+              <button class="btn btn-pill mode-btn" data-mode="thread" id="mode-thread-btn">Detailed thread</button>
+            </div>
+
+            <div class="composer-story">
+              <img id="composer-image" alt="">
+              <div>
+                <div class="card-topline">
+                  <span class="status-chip" id="composer-source">Source</span>
+                  <span class="angle-chip" id="composer-angle">Angle</span>
+                </div>
+                <h3 class="composer-title" id="composer-title">Story title</h3>
+                <p class="composer-note" id="composer-note"></p>
+              </div>
+            </div>
+
+            <textarea id="draft-text" placeholder="Draft will appear here..."></textarea>
+
+            <div class="composer-meta">
+              <div class="helper" id="image-note">Image source will appear here.</div>
+              <label class="helper" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                <input id="include-link" type="checkbox">
+                <span id="include-link-label">Include source link in final post</span>
+              </label>
+              <button class="btn btn-pill" id="media-btn" type="button">Pick meme or media</button>
+              <div class="char-count" id="char-count">0 chars</div>
+            </div>
+
+            <div class="composer-actions">
+              <button class="btn btn-primary" id="publish-btn"><span class="btn-label">Post to X</span></button>
+              <button class="btn btn-secondary" id="alt-btn"><span class="btn-label">Use alternate</span></button>
+              <button class="btn btn-secondary" id="copy-thread-btn" type="button"><span class="btn-label">Copy thread</span></button>
+              <a class="btn btn-secondary" id="source-link" target="_blank" rel="noopener noreferrer">Open source</a>
+            </div>
+
+            <div class="helper" id="media-status">No meme selected.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-section">
+      <div class="panel-header">
+        <div>
+          <span class="mini-label">Radar</span>
+          <h2>Keep the rest close</h2>
+          <p>The wider board still filters for relevance, but these are more supporting signals than must-post picks.</p>
+        </div>
+      </div>
+
+      <div id="story-grid" class="story-grid">
+        <div class="loading-state"><div class="spinner large"></div><div>Loading the broader watchlist…</div></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="media-modal" id="media-modal">
+    <div class="media-sheet">
+      <div class="panel-header">
+        <div>
+          <span class="mini-label">Media Picker</span>
+          <h2>Meme library</h2>
+          <p>Drop in local memes or short videos. Hover cards to get a better look. Image picks can be used for one click posting. Video picks are draft support for now.</p>
+        </div>
+        <button class="btn btn-secondary" id="close-media-btn" type="button">Close</button>
+      </div>
+      <div class="composer-actions">
+        <label class="btn btn-pill" for="media-input">Add local files</label>
+        <input id="media-input" type="file" accept="image/*,video/*" multiple class="hidden">
+        <button class="btn btn-pill" id="clear-media-btn" type="button">Clear selection</button>
+      </div>
+      <div class="media-grid" id="media-grid">
+        <div class="empty-state">No media loaded yet. Add files from your machine and they will stay in this browser session.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      featured: [],
+      stories: [],
+      selected: null,
+      alternate: "",
+      thread: [],
+      platform: "x",
+      mode: "market",
+      includeLink: false,
+      selectedMedia: null,
+      mediaItems: [],
+      canPost: false,
+      canPostByPlatform: {
+        x: false,
+        linkedin: false,
+      },
+      busy: false,
+    };
+
+    const els = {
+      featuredList: document.getElementById("featured-list"),
+      storyGrid: document.getElementById("story-grid"),
+      refreshBtn: document.getElementById("refresh-btn"),
+      postTopBtn: document.getElementById("post-top-btn"),
+      platformBtns: [...document.querySelectorAll(".platform-btn")],
+      storyCount: document.getElementById("story-count"),
+      sourceCount: document.getElementById("source-count"),
+      updatedAt: document.getElementById("updated-at"),
+      postingStatus: document.getElementById("posting-status"),
+      postingCaption: document.getElementById("posting-caption"),
+      heroTitle: document.getElementById("hero-title"),
+      heroSideCopy: document.getElementById("hero-side-copy"),
+      composerSubtitle: document.getElementById("composer-subtitle"),
+      composerEmpty: document.getElementById("composer-empty"),
+      composerLoading: document.getElementById("composer-loading"),
+      composerLoadingText: document.getElementById("composer-loading-text"),
+      composerActive: document.getElementById("composer-active"),
+      composerImage: document.getElementById("composer-image"),
+      composerSource: document.getElementById("composer-source"),
+      composerAngle: document.getElementById("composer-angle"),
+      composerTitle: document.getElementById("composer-title"),
+      composerNote: document.getElementById("composer-note"),
+      draftText: document.getElementById("draft-text"),
+      imageNote: document.getElementById("image-note"),
+      charCount: document.getElementById("char-count"),
+      publishBtn: document.getElementById("publish-btn"),
+      altBtn: document.getElementById("alt-btn"),
+      copyThreadBtn: document.getElementById("copy-thread-btn"),
+      sourceLink: document.getElementById("source-link"),
+      includeLink: document.getElementById("include-link"),
+      includeLinkLabel: document.getElementById("include-link-label"),
+      mediaBtn: document.getElementById("media-btn"),
+      mediaModal: document.getElementById("media-modal"),
+      mediaGrid: document.getElementById("media-grid"),
+      mediaInput: document.getElementById("media-input"),
+      closeMediaBtn: document.getElementById("close-media-btn"),
+      clearMediaBtn: document.getElementById("clear-media-btn"),
+      mediaStatus: document.getElementById("media-status"),
+      toast: document.getElementById("toast"),
+      modeThreadBtn: document.getElementById("mode-thread-btn"),
+    };
+
+    let toastTimer;
+
+    function setButtonLoading(button, label, active) {
+      if (!button) {
+        return;
+      }
+      const text = button.querySelector(".btn-label");
+      if (!text) {
+        return;
+      }
+      button.classList.toggle("loading", active);
+      text.textContent = label;
+      const existingSpinner = button.querySelector(".spinner");
+      if (active && !existingSpinner) {
+        const spinner = document.createElement("span");
+        spinner.className = "spinner";
+        button.prepend(spinner);
+      }
+      if (!active && existingSpinner) {
+        existingSpinner.remove();
+      }
+    }
+
+    function setComposerLoading(active, message = "Drafting your post…") {
+      els.composerLoadingText.textContent = message;
+      els.composerLoading.classList.toggle("hidden", !active);
+      if (active) {
+        els.composerEmpty.classList.add("hidden");
+        els.composerActive.classList.add("hidden");
+      }
+    }
+
+    function toast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
+    }
+
+    function timeAgo(value) {
+      const diffMs = Date.now() - new Date(value).getTime();
+      const mins = Math.max(1, Math.floor(diffMs / 60000));
+      if (mins < 60) return `${mins}m ago`;
+      const hours = Math.floor(mins / 60);
+      if (hours < 24) return `${hours}h ago`;
+      return `${Math.floor(hours / 24)}d ago`;
+    }
+
+    function formatTime(value) {
+      try {
+        return new Date(value).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      } catch {
+        return "--";
+      }
+    }
+
+    function setBusy(value) {
+      state.busy = value;
+      els.refreshBtn.disabled = value;
+      els.publishBtn.disabled = value || !state.selected || !state.canPostByPlatform[state.platform];
+      els.postTopBtn.disabled = value || !state.featured.length || !state.canPostByPlatform[state.platform];
+    }
+
+    function syncPlatformUi() {
+      const isLinkedIn = state.platform === "linkedin";
+      document.body.dataset.platform = state.platform;
+      els.platformBtns.forEach((button) => {
+        button.classList.toggle("active", button.dataset.platform === state.platform);
+      });
+
+      els.heroTitle.textContent = isLinkedIn
+        ? "Pull the signal into a stronger point of view."
+        : "Pull the signal, not the sludge.";
+      els.heroSideCopy.textContent = isLinkedIn
+        ? "Drafts lean more composed here: clearer context, stronger first person voice, and a cleaner builder take suited to LinkedIn."
+        : "Drafts are angled for your voice: analytical, lightly contrarian, no fake expert energy, and sharp enough to feel native to the platform you picked.";
+      els.composerSubtitle.textContent = isLinkedIn
+        ? "Pick a story, shape the angle, then publish a cleaner LinkedIn take without losing your place."
+        : "Pick a story, choose the draft mode, then post or build a thread without losing your place.";
+      els.modeThreadBtn.textContent = isLinkedIn ? "Detailed post" : "Detailed thread";
+      els.includeLink.checked = isLinkedIn ? false : state.includeLink;
+      els.includeLink.disabled = isLinkedIn;
+      els.includeLinkLabel.textContent = isLinkedIn
+        ? "Source link stays out of LinkedIn drafts"
+        : "Include source link in final post";
+      els.publishBtn.querySelector(".btn-label").textContent = isLinkedIn ? "Post to LinkedIn" : "Post to X";
+      els.postTopBtn.querySelector(".btn-label").textContent = isLinkedIn ? "One click top post" : "One click top story";
+      renderFeatured();
+      updatePostingStatus();
+      setBusy(state.busy);
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll(".mode-btn").forEach((button) => {
+        button.classList.toggle("active", button.dataset.mode === mode);
+      });
+      els.copyThreadBtn.style.display = mode === "thread" && state.platform === "x" ? "inline-flex" : "none";
+      if (state.selected) {
+        prepareDraft(state.selected, { keepComposerStory: true });
+      }
+    }
+
+    function sanitizeDraftText(value) {
+      return String(value || "")
+        .replace(/\r/g, "")
+        .split(/\n{2,}/)
+        .map((part) => part
+          .replace(/[–—]/g, ", ")
+          .replace(/\s-\s/g, ", ")
+          .replace(/[ \t]+/g, " ")
+          .trim())
+        .filter(Boolean)
+        .join("\n\n");
+    }
+
+    function renderMediaGrid() {
+      if (!state.mediaItems.length) {
+        els.mediaGrid.innerHTML = '<div class="empty-state">No media loaded yet. Add files from your machine and they will stay in this browser session.</div>';
+        return;
+      }
+
+      els.mediaGrid.innerHTML = state.mediaItems.map((item) => `
+        <button class="media-card ${state.selectedMedia?.id === item.id ? "selected" : ""}" data-media-id="${item.id}" type="button">
+          ${item.type.startsWith("video/")
+            ? `<video class="media-thumb" src="${escapeHtml(item.url)}" muted loop playsinline></video>`
+            : `<img class="media-thumb" src="${escapeHtml(item.url)}" alt="">`
+          }
+          <div class="media-meta">${escapeHtml(item.name)}</div>
+        </button>
+      `).join("");
+
+      els.mediaGrid.querySelectorAll("video").forEach((video) => {
+        video.addEventListener("mouseenter", () => video.play());
+        video.addEventListener("mouseleave", () => {
+          video.pause();
+          video.currentTime = 0;
+        });
+      });
+    }
+
+    function updateMediaStatus() {
+      if (!state.selectedMedia) {
+        els.mediaStatus.textContent = "No meme selected.";
+        return;
+      }
+
+      els.mediaStatus.textContent = state.selectedMedia.type.startsWith("video/")
+        ? `Selected video: ${state.selectedMedia.name}. Video preview is supported. One click posting still uses images only.`
+        : `Selected image: ${state.selectedMedia.name}. This will override the article image for posting.`;
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error("File read failed"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderFeatured() {
+      if (!state.featured.length) {
+        els.featuredList.innerHTML = '<div class="empty-state">No featured stories came back from the desk.</div>';
+        return;
+      }
+
+      els.featuredList.innerHTML = state.featured.map((story, index) => `
+        <article class="featured-card">
+          <img class="featured-media" src="${escapeHtml(story.imageUrl)}" alt="">
+          <div class="featured-body">
+            <div class="card-topline">
+              <span class="score-chip">${story.deskScore || 0} / 100</span>
+              <span>${escapeHtml(story.source)}</span>
+              <span>${escapeHtml(timeAgo(story.date))}</span>
+            </div>
+            <h3 class="featured-title">${escapeHtml(story.title)}</h3>
+            <p class="featured-text">${escapeHtml(story.whyItMatters)}</p>
+            <div class="card-actions" style="margin-top:16px">
+              <button class="btn btn-pill" data-action="draft" data-id="${index}">Draft</button>
+              <button class="btn btn-pill" data-action="post" data-id="${index}" ${state.canPostByPlatform[state.platform] ? "" : "disabled"}>${state.platform === "linkedin" ? "Post to LinkedIn" : "One-click post"}</button>
+              <a class="btn btn-pill" href="${escapeHtml(story.link)}" target="_blank" rel="noopener noreferrer">Read</a>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderStories() {
+      if (!state.stories.length) {
+        els.storyGrid.innerHTML = '<div class="empty-state">No stories available right now.</div>';
+        return;
+      }
+
+      els.storyGrid.innerHTML = state.stories.map((story, index) => `
+        <article class="story-card">
+          <img src="${escapeHtml(story.imageUrl)}" alt="">
+          <div class="story-card-body">
+            <div class="card-topline">
+              <span>${escapeHtml(story.source)}</span>
+              <span class="angle-chip">${escapeHtml(story.angle || "Signal")}</span>
+            </div>
+            <h3 class="story-title">${escapeHtml(story.title)}</h3>
+            <p class="story-text">${escapeHtml(story.whyItMatters)}</p>
+            <div class="story-footer">
+              <span>${escapeHtml(timeAgo(story.date))}</span>
+              <div class="card-actions">
+                <button class="btn btn-pill" data-action="draft-story" data-id="${index}">Draft</button>
+                <a class="btn btn-pill" href="${escapeHtml(story.link)}" target="_blank" rel="noopener noreferrer">Source</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function updatePostingStatus() {
+      const canPost = Boolean(state.canPostByPlatform[state.platform]);
+      const label = state.platform === "linkedin" ? "LinkedIn" : "X";
+      els.postingStatus.textContent = canPost ? "Ready" : "Needs env";
+      els.postingStatus.style.color = canPost ? "var(--good)" : "";
+      els.postingCaption.textContent = `Runtime ${label} publishing availability.`;
+    }
+
+    function updateStats(payload) {
+      els.storyCount.textContent = String(payload.storyCount || 0);
+      els.sourceCount.textContent = String(payload.sourceCount || 0);
+      els.updatedAt.textContent = formatTime(payload.updatedAt);
+      state.canPost = Boolean(payload.canPost);
+      state.canPostByPlatform = {
+        x: Boolean(payload.canPostByPlatform?.x),
+        linkedin: Boolean(payload.canPostByPlatform?.linkedin),
+      };
+      updatePostingStatus();
+    }
+
+    async function fetchFeed() {
+      setBusy(true);
+      setButtonLoading(els.refreshBtn, "Refreshing shortlist…", true);
+      els.featuredList.innerHTML = '<div class="loading-state"><div class="spinner large"></div><div>Building your shortlist…</div></div>';
+      els.storyGrid.innerHTML = '<div class="loading-state"><div class="spinner large"></div><div>Loading the broader watchlist…</div></div>';
+
+      try {
+        const response = await fetch("/api/feed");
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload.detail || payload.error || "Feed failed");
+        }
+
+        state.featured = payload.featured || [];
+        state.stories = payload.stories || [];
+        updateStats(payload);
+        renderFeatured();
+        renderStories();
+        setButtonLoading(els.refreshBtn, "Refresh shortlist", false);
+        setBusy(false);
+      } catch (error) {
+        els.featuredList.innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`;
+        els.storyGrid.innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`;
+        toast(error.message);
+        setButtonLoading(els.refreshBtn, "Refresh shortlist", false);
+        setBusy(false);
+      }
+    }
+
+    async function prepareDraft(story, options = {}) {
+      setBusy(true);
+      setComposerLoading(true, state.platform === "linkedin" ? "Drafting your LinkedIn post…" : "Drafting your post…");
+
+      try {
+        const response = await fetch("/api/draft", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ item: story, mode: state.mode, platform: state.platform }),
+        });
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload.detail || payload.error || "Draft failed");
+        }
+
+        state.selected = { ...story, imageUrl: payload.imageUrl };
+        state.alternate = payload.alternate || "";
+        state.thread = payload.thread || [];
+        state.includeLink = false;
+        setComposerLoading(false);
+        els.composerEmpty.classList.add("hidden");
+        els.composerActive.classList.remove("hidden");
+        els.composerImage.src = payload.imageUrl;
+        els.composerSource.textContent = story.source;
+        els.composerAngle.textContent = story.angle || "Signal";
+        els.composerTitle.textContent = story.title;
+        els.composerNote.textContent = payload.note || story.whyItMatters;
+        els.draftText.value = state.mode === "thread"
+          ? (state.platform === "linkedin"
+              ? sanitizeDraftText((payload.thread || []).join(" ").trim())
+              : (payload.thread || []).map((part, index) => `${index + 1}. ${sanitizeDraftText(part)}`).join("\n\n"))
+          : sanitizeDraftText(
+              state.platform === "linkedin"
+                ? payload.draft
+                : (state.mode === "quick" ? payload.draft : (payload.alternate || payload.draft)),
+            );
+        els.imageNote.textContent = state.platform === "linkedin"
+          ? "LinkedIn publish is text first right now. The story image still helps you frame the draft."
+          : `Image: ${payload.imageKind === "source" ? "source feed" : payload.imageKind === "metadata" ? "article metadata" : "generated fallback"}`;
+        els.includeLink.checked = false;
+        els.sourceLink.href = story.link;
+        els.copyThreadBtn.style.display = state.mode === "thread" && state.platform === "x" ? "inline-flex" : "none";
+        updateCharCount();
+        toast(state.platform === "linkedin" ? "LinkedIn draft ready." : "Draft ready.");
+        if (!options.keepComposerStory) {
+          window.scrollTo({ top: els.composerActive.getBoundingClientRect().top + window.scrollY - 24, behavior: "smooth" });
+        }
+        setBusy(false);
+      } catch (error) {
+        setComposerLoading(false);
+        els.composerEmpty.classList.remove("hidden");
+        toast(error.message);
+        setBusy(false);
+      }
+    }
+
+    function updateCharCount() {
+      els.charCount.textContent = `${els.draftText.value.trim().length} chars`;
+    }
+
+    async function publishSelected() {
+      if (!state.selected) {
+        return;
+      }
+
+      if (!state.canPostByPlatform[state.platform]) {
+        toast("Posting is not configured in the runtime yet.");
+        return;
+      }
+
+      if (state.platform === "x" && state.selectedMedia?.type?.startsWith("video/")) {
+        toast("Video meme selected. Copy the draft and attach the video manually on X for now.");
+        return;
+      }
+
+      const confirmed = window.confirm(
+        state.platform === "linkedin" ? "Post this draft to LinkedIn now?" : "Post this draft to X now?",
+      );
+      if (!confirmed) {
+        return;
+      }
+
+      setBusy(true);
+      setButtonLoading(els.publishBtn, state.platform === "linkedin" ? "Posting to LinkedIn…" : "Posting to X…", true);
+
+      try {
+        const imageUrl = state.selectedMedia?.type?.startsWith("image/")
+          ? state.selectedMedia.url
+          : state.selected.imageUrl;
+        const response = await fetch("/api/publish", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            item: state.selected,
+            draft: els.draftText.value,
+            thread: state.thread,
+            mode: state.mode,
+            platform: state.platform,
+            imageUrl,
+            includeLink: state.includeLink,
+          }),
+        });
+        const payload = await response.json();
+
+        if (!response.ok) {
+          throw new Error(payload.detail || payload.error || "Publish failed");
+        }
+
+        toast(state.platform === "linkedin" ? "Posted to LinkedIn." : "Posted to X.");
+        window.open(payload.postUrl || payload.tweetUrl, "_blank", "noopener,noreferrer");
+        setButtonLoading(els.publishBtn, state.platform === "linkedin" ? "Post to LinkedIn" : "Post to X", false);
+        setBusy(false);
+      } catch (error) {
+        toast(error.message);
+        setButtonLoading(els.publishBtn, state.platform === "linkedin" ? "Post to LinkedIn" : "Post to X", false);
+        setBusy(false);
+      }
+    }
+
+    async function oneClickPost(story) {
+      await prepareDraft(story);
+      if (state.selected) {
+        await publishSelected();
+      }
+    }
+
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) {
+        return;
+      }
+
+      const action = button.dataset.action;
+      const id = Number(button.dataset.id);
+      const fromFeatured = action === "draft" || action === "post";
+      const list = fromFeatured ? state.featured : state.stories;
+      const story = list[id];
+
+      if (!story) {
+        return;
+      }
+
+      if (action === "draft" || action === "draft-story") {
+        prepareDraft(story);
+      }
+
+      if (action === "post") {
+        oneClickPost(story);
+      }
+    });
+
+    els.refreshBtn.addEventListener("click", fetchFeed);
+    els.postTopBtn.addEventListener("click", () => {
+      if (state.featured[0]) {
+        oneClickPost(state.featured[0]);
+      }
+    });
+    els.publishBtn.addEventListener("click", publishSelected);
+    els.altBtn.addEventListener("click", () => {
+      if (state.mode === "thread" && state.thread.length) {
+        els.draftText.value = state.platform === "linkedin"
+          ? sanitizeDraftText(state.thread.join(" "))
+          : state.thread.map((part, index) => `${index + 1}. ${sanitizeDraftText(part)}`).join("\n\n");
+        updateCharCount();
+        toast(state.platform === "linkedin" ? "Detailed post loaded." : "Thread draft loaded.");
+        return;
+      }
+
+      if (state.alternate) {
+        els.draftText.value = sanitizeDraftText(state.alternate);
+        updateCharCount();
+        toast("Alternate draft loaded.");
+      }
+    });
+    els.copyThreadBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(els.draftText.value);
+        toast(state.platform === "linkedin" ? "Detailed post copied." : "Thread copied.");
+      } catch {
+        toast(state.platform === "linkedin" ? "Could not copy post." : "Could not copy thread.");
+      }
+    });
+    els.includeLink.addEventListener("change", (event) => {
+      state.includeLink = event.target.checked;
+    });
+    els.draftText.addEventListener("input", updateCharCount);
+    document.querySelectorAll(".mode-btn").forEach((button) => {
+      button.addEventListener("click", () => setMode(button.dataset.mode));
+    });
+    els.platformBtns.forEach((button) => {
+      button.addEventListener("click", () => {
+        state.platform = button.dataset.platform === "linkedin" ? "linkedin" : "x";
+        syncPlatformUi();
+        if (state.selected) {
+          prepareDraft(state.selected, { keepComposerStory: true });
+        }
+      });
+    });
+    els.mediaBtn.addEventListener("click", () => els.mediaModal.classList.add("open"));
+    els.closeMediaBtn.addEventListener("click", () => els.mediaModal.classList.remove("open"));
+    els.clearMediaBtn.addEventListener("click", () => {
+      state.selectedMedia = null;
+      renderMediaGrid();
+      updateMediaStatus();
+    });
+    els.mediaInput.addEventListener("change", async (event) => {
+      const files = [...(event.target.files || [])];
+      const nextItems = await Promise.all(files.map(async (file, index) => ({
+        id: `${Date.now()}-${index}-${file.name}`,
+        name: file.name,
+        type: file.type || "application/octet-stream",
+        url: await readFileAsDataUrl(file),
+      })));
+      state.mediaItems = [...state.mediaItems, ...nextItems];
+      renderMediaGrid();
+      updateMediaStatus();
+    });
+    els.mediaGrid.addEventListener("click", (event) => {
+      const card = event.target.closest("[data-media-id]");
+      if (!card) {
+        return;
+      }
+      state.selectedMedia = state.mediaItems.find((item) => item.id === card.dataset.mediaId) || null;
+      renderMediaGrid();
+      updateMediaStatus();
+      els.mediaModal.classList.remove("open");
+    });
+    els.mediaModal.addEventListener("click", (event) => {
+      if (event.target === els.mediaModal) {
+        els.mediaModal.classList.remove("open");
+      }
+    });
+    syncPlatformUi();
+    setMode("market");
+
+    fetchFeed();
+  </script>
+</body>
+</html>

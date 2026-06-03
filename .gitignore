@@ -1,0 +1,15 @@
+# Vercel
+.vercel
+
+# Dependencies
+node_modules/
+
+# Environment — never commit real credentials
+.env
+.env.local
+.env.development
+.env.production
+
+# OS artifacts
+.DS_Store
+Thumbs.db
